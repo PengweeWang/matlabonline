@@ -1,81 +1,83 @@
 // MATLAB Lexer - Tokenizer
 
-export enum TokenType {
+export const TokenType = {
   // Literals
-  NUMBER = 'NUMBER',
-  STRING = 'STRING',
-  TRUE = 'TRUE',
-  FALSE = 'FALSE',
+  NUMBER: 'NUMBER',
+  STRING: 'STRING',
+  TRUE: 'TRUE',
+  FALSE: 'FALSE',
 
   // Identifier
-  IDENTIFIER = 'IDENTIFIER',
+  IDENTIFIER: 'IDENTIFIER',
 
   // Operators
-  PLUS = '+',
-  MINUS = '-',
-  STAR = '*',
-  SLASH = '/',
-  BACKSLASH = '\\',
-  CARET = '^',
-  DOT_STAR = '.*',
-  DOT_SLASH = './',
-  DOT_BACKSLASH = '.\\',
-  DOT_CARET = '.^',
-  DOT_TRANSPOSE = ".'",
-  TRANSPOSE = "'",
+  PLUS: '+',
+  MINUS: '-',
+  STAR: '*',
+  SLASH: '/',
+  BACKSLASH: '\\',
+  CARET: '^',
+  DOT_STAR: '.*',
+  DOT_SLASH: './',
+  DOT_BACKSLASH: '.\\',
+  DOT_CARET: '.^',
+  DOT_TRANSPOSE: ".'",
+  TRANSPOSE: "'",
 
   // Comparison
-  EQ = '==',
-  NEQ = '~=',
-  LT = '<',
-  GT = '>',
-  LE = '<=',
-  GE = '>=',
+  EQ: '==',
+  NEQ: '~=',
+  LT: '<',
+  GT: '>',
+  LE: '<=',
+  GE: '>=',
 
   // Logical
-  AND = '&',
-  OR = '|',
-  SHORT_AND = '&&',
-  SHORT_OR = '||',
-  NOT = '~',
+  AND: '&',
+  OR: '|',
+  SHORT_AND: '&&',
+  SHORT_OR: '||',
+  NOT: '~',
 
   // Assignment
-  ASSIGN = '=',
+  ASSIGN: '=',
 
   // Delimiters
-  LPAREN = '(',
-  RPAREN = ')',
-  LBRACE = '{',
-  RBRACE = '}',
-  LBRACKET = '[',
-  RBRACKET = ']',
-  COMMA = ',',
-  SEMICOLON = ';',
-  COLON = ':',
-  DOT = '.',
-  AT = '@',
+  LPAREN: '(',
+  RPAREN: ')',
+  LBRACE: '{',
+  RBRACE: '}',
+  LBRACKET: '[',
+  RBRACKET: ']',
+  COMMA: ',',
+  SEMICOLON: ';',
+  COLON: ':',
+  DOT: '.',
+  AT: '@',
 
   // Keywords
-  IF = 'if',
-  ELSEIF = 'elseif',
-  ELSE = 'else',
-  END = 'end',
-  FOR = 'for',
-  WHILE = 'while',
-  SWITCH = 'switch',
-  CASE = 'case',
-  OTHERWISE = 'otherwise',
-  TRY = 'try',
-  CATCH = 'catch',
-  FUNCTION = 'function',
-  RETURN = 'return',
-  BREAK = 'break',
-  CONTINUE = 'continue',
+  IF: 'if',
+  ELSEIF: 'elseif',
+  ELSE: 'else',
+  END: 'end',
+  FOR: 'for',
+  WHILE: 'while',
+  SWITCH: 'switch',
+  CASE: 'case',
+  OTHERWISE: 'otherwise',
+  TRY: 'try',
+  CATCH: 'catch',
+  FUNCTION: 'function',
+  RETURN: 'return',
+  BREAK: 'break',
+  CONTINUE: 'continue',
 
   // Special
-  NEWLINE = 'NEWLINE',
-  EOF = 'EOF',
-}
+  NEWLINE: 'NEWLINE',
+  EOF: 'EOF',
+} as const
+
+export type TokenType = (typeof TokenType)[keyof typeof TokenType]
 
 export interface Token {
   type: TokenType
@@ -377,7 +379,7 @@ export class Lexer {
     const lastToken = this.getLastNonWhitespaceToken()
     if (!lastToken) return false
 
-    const transposePredecessors = new Set([
+    const transposePredecessors = new Set<TokenType>([
       TokenType.IDENTIFIER,
       TokenType.NUMBER,
       TokenType.STRING,
@@ -420,11 +422,6 @@ export class Lexer {
   }
 
   private tryReadMultiCharOperator(): boolean {
-    const startCol = this.column
-    const remaining = this.source.slice(this.pos, this.pos + 3)
-
-    // 3-char operators (none in MATLAB, but check for safety)
-
     // 2-char operators
     const twoChar = this.source.slice(this.pos, this.pos + 2)
     const twoCharOps: Record<string, TokenType> = {

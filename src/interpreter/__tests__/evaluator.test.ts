@@ -3,7 +3,7 @@ import { Evaluator } from '../evaluator'
 import { tokenize } from '../lexer'
 import { parse } from '../parser'
 import type { MatlabValue } from '../../engine/mathEngine'
-import { isMatrix, isNumber, displayValue } from '../../engine/mathEngine'
+import { isMatrix } from '../../engine/mathEngine'
 
 function run(code: string): { result: MatlabValue; output: string[] } {
   const output: string[] = []
@@ -16,10 +16,6 @@ function run(code: string): { result: MatlabValue; output: string[] } {
 
 function runValue(code: string): MatlabValue {
   return run(code).result
-}
-
-function runOutput(code: string): string[] {
-  return run(code).output
 }
 
 describe('Evaluator', () => {
@@ -55,7 +51,7 @@ describe('Evaluator', () => {
 
   describe('variables', () => {
     it('should assign and retrieve', () => {
-      const { result, output } = run('x = 10')
+      const { result } = run('x = 10')
       expect(result).toBe(10)
     })
 
@@ -142,7 +138,7 @@ describe('Evaluator', () => {
 
   describe('for loop', () => {
     it('should iterate over range', () => {
-      const { output } = run('s = 0\nfor i = 1:5\n  s = s + i\nend')
+      run('s = 0\nfor i = 1:5\n  s = s + i\nend')
       expect(runValue('s = 0\nfor i = 1:5\n  s = s + i\nend')).toBe(15)
     })
 
@@ -176,7 +172,7 @@ function [a, b] = swap(x, y)
 end
 [a, b] = swap(1, 2)
 `
-      const { result } = run(code)
+      run(code)
       // After swap, a should be 2
       // But multi-assignment is complex, let's just check no error
     })

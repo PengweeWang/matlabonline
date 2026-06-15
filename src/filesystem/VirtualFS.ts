@@ -123,7 +123,7 @@ end
     const result: FileEntry[] = []
     const seen = new Set<string>()
 
-    for (const [key, entry] of this.entries) {
+    for (const [key] of this.entries) {
       if (key === norm) continue
       if (key.startsWith(prefix)) {
         const rest = key.slice(prefix.length)

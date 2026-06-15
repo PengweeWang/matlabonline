@@ -1,5 +1,5 @@
 import { createContext, useContext, useReducer, useCallback, useMemo, useRef, type ReactNode } from 'react'
-import { VirtualFS, type FileEntry } from '../filesystem/VirtualFS'
+import { VirtualFS } from '../filesystem/VirtualFS'
 import { Evaluator } from '../interpreter/evaluator'
 import { tokenize } from '../interpreter/lexer'
 import { parse } from '../interpreter/parser'

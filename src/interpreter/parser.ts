@@ -3,14 +3,14 @@
 import type { Token } from './lexer'
 import { TokenType } from './lexer'
 import type {
-  Program, Statement, Expression, ASTNode,
+  Program, Statement, Expression,
   NumberLiteral, StringLiteral, MatrixLiteral, CellArrayLiteral, LogicalLiteral,
   Identifier, FieldAccess, IndexExpr, CellIndexExpr,
-  BinaryExpr, UnaryExpr, ColonExpr, TransposeExpr, FunctionCall, AnonymousFunc,
+  BinaryExpr, UnaryExpr, ColonExpr, TransposeExpr, AnonymousFunc,
   Assignment, MultiAssignment, ExprStatement,
   IfStmt, ForStmt, WhileStmt, SwitchStmt, TryCatchStmt,
-  FunctionDef, ReturnStmt, BreakStmt, ContinueStmt,
-  BinaryOp, UnaryOp,
+  FunctionDef,
+  BinaryOp,
 } from './ast'
 
 export class ParserError extends Error {
@@ -71,23 +71,10 @@ export class Parser {
     return this.advance()
   }
 
-  private match(type: TokenType): boolean {
-    if (this.peek().type === type) {
-      this.advance()
-      return true
-    }
-    return false
-  }
-
   private skipNewlines(): void {
     while (this.peek().type === TokenType.NEWLINE) {
       this.advance()
     }
-  }
-
-  private isStatementSeparator(): boolean {
-    const t = this.peek().type
-    return t === TokenType.NEWLINE || t === TokenType.SEMICOLON || t === TokenType.COMMA || t === TokenType.EOF
   }
 
   private skipStatementSeparator(): void {
@@ -587,7 +574,7 @@ export class Parser {
 
   private parseComparison(): Expression {
     let left = this.parseColon()
-    const compOps: Record<TokenType, BinaryOp> = {
+    const compOps: Partial<Record<TokenType, BinaryOp>> = {
       [TokenType.EQ]: '==',
       [TokenType.NEQ]: '~=',
       [TokenType.LT]: '<',
@@ -596,7 +583,7 @@ export class Parser {
       [TokenType.GE]: '>=',
     }
     while (this.peek().type in compOps) {
-      const op = compOps[this.advance().type]
+      const op = compOps[this.advance().type]!
       const right = this.parseColon()
       left = this.makeBinaryOp(op, left, right)
     }

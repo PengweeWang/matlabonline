@@ -4,20 +4,20 @@ import type {
   Program, Statement, Expression,
   NumberLiteral, StringLiteral, MatrixLiteral, CellArrayLiteral, LogicalLiteral,
   Identifier, FieldAccess, IndexExpr, CellIndexExpr,
-  BinaryExpr, UnaryExpr, ColonExpr, TransposeExpr, FunctionCall, AnonymousFunc,
+  BinaryExpr, UnaryExpr, ColonExpr, TransposeExpr, AnonymousFunc,
   Assignment, MultiAssignment, ExprStatement,
   IfStmt, ForStmt, WhileStmt, SwitchStmt, TryCatchStmt,
-  FunctionDef, ReturnStmt, BreakStmt, ContinueStmt,
+  FunctionDef,
 } from './ast'
 
 import {
-  type MatlabValue, type MatlabMatrix, type MatlabCellArray, type MatlabStruct, type MatlabFunction,
-  isMatrix, isNumber, isComplex, isString, isLogical, isCellArray, isStruct, isFunction, isScalar,
-  toScalar, toMatrix, toLogical, displayValue,
+  type MatlabValue, type MatlabMatrix, type MatlabCellArray, type MatlabFunction,
+  isMatrix, isNumber, isComplex, isString, isLogical, isCellArray, isStruct, isFunction,
+  toScalar, toLogical, displayValue,
   matlabAdd, matlabSub, matlabMul, matlabDiv, matlabPow,
   matlabDotMul, matlabDotDiv, matlabDotPow,
   matlabEq, matlabNeq, matlabLt, matlabGt, matlabLe, matlabGe,
-  matlabTranspose, matlabColon, indexMatrix, indexCellArray, accessStruct,
+  matlabTranspose, matlabColon, indexMatrix, indexCellArray,
   mathFunctions, createMatrixFromData,
 } from '../engine/mathEngine'
 
@@ -77,7 +77,6 @@ export class Evaluator {
   private builtinNames: Set<string>
   private fileResolver: FileResolver | null
   private insideFunctionDepth: number = 0
-  private plotManager: PlotManager | null = null
   private searchPath: string[] = []
 
   constructor(outputCallback: OutputCallback = console.log, fileResolver: FileResolver | null = null, plotManager: PlotManager | null = null) {
@@ -85,7 +84,6 @@ export class Evaluator {
     this.outputCallback = outputCallback
     this.builtinNames = new Set()
     this.fileResolver = fileResolver
-    this.plotManager = plotManager
 
     // Register built-in functions
     this.registerBuiltins()
@@ -106,7 +104,7 @@ export class Evaluator {
 
   private registerBuiltins(): void {
     for (const [name, fn] of Object.entries(mathFunctions)) {
-      this.globalWorkspace.setLocal(name, fn as MatlabValue)
+      this.globalWorkspace.setLocal(name, fn as unknown as MatlabValue)
       this.builtinNames.add(name)
     }
 
@@ -209,7 +207,7 @@ export class Evaluator {
     }
 
     for (const [name, fn] of Object.entries(fns)) {
-      this.globalWorkspace.setLocal(name, fn as MatlabValue)
+      this.globalWorkspace.setLocal(name, fn as unknown as MatlabValue)
       this.builtinNames.add(name)
     }
   }
@@ -290,7 +288,7 @@ export class Evaluator {
       case 'SwitchStmt': return this.execSwitch(stmt as SwitchStmt, ws)
       case 'TryCatchStmt': return this.execTryCatch(stmt as TryCatchStmt, ws)
       case 'FunctionDef': return this.execFunctionDef(stmt as FunctionDef, ws)
-      case 'ReturnStmt': throw new ReturnException(undefined)
+      case 'ReturnStmt': throw new ReturnException(null)
       case 'BreakStmt': throw new BreakException()
       case 'ContinueStmt': throw new ContinueException()
       default:
@@ -810,7 +808,7 @@ export class Evaluator {
       case '-':
         if (isNumber(operand)) return -operand
         if (isMatrix(operand)) return { data: (operand as MatlabMatrix).data.clone().map(v => -(v as number)) }
-        return -(operand as number)
+        return -(operand as unknown as number)
       case '~':
         return !toLogical(operand)
       case '+':

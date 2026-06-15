@@ -1,6 +1,6 @@
 // MATLAB-style dark theme for Plotly
 
-import type { Template } from 'plotly.js-dist-min'
+type Template = any
 
 const MATLAB_COLORS = [
   '#0072bd', // blue

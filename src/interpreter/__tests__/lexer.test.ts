@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Lexer, TokenType, tokenize } from '../lexer'
+import { TokenType, tokenize } from '../lexer'
 
 function types(source: string): TokenType[] {
   return tokenize(source).map(t => t.type).filter(t => t !== TokenType.EOF)

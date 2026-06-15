@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { tokenize } from '../lexer'
 import { parse, ParserError } from '../parser'
-import type { Program, Expression, Statement } from '../ast'
+import type { Expression, Statement } from '../ast'
 
 function parseExpr(source: string): Expression {
   const tokens = tokenize(source)

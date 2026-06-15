@@ -94,7 +94,7 @@ function StructView({ value }: { value: MatlabValue }) {
   )
 }
 
-function VariableBody({ name, value }: { name: string; value: MatlabValue }) {
+function VariableBody({ value }: { name: string; value: MatlabValue }) {
   const getTypeName = () => {
     if (value === null) return 'null'
     if (isNumber(value)) return 'double'

@@ -6,7 +6,6 @@ import {
   type MathJsInstance,
   type Matrix,
   type Complex,
-  type MathNumericType,
 } from 'mathjs'
 
 const math: MathJsInstance = mathCreate(mathAll, {})
@@ -92,8 +91,8 @@ export function toScalar(v: MatlabValue): number {
   if (isLogical(v)) return v ? 1 : 0
   if (isMatrix(v)) {
     const size = v.data.size()
-    if (size.length === 0) return v.data.valueOf() as number
-    if (size[0] === 1 && size[1] === 1) return v.data.get([0, 0]) as number
+    if (size.length === 0) return v.data.valueOf() as unknown as number
+    if (size[0] === 1 && size[1] === 1) return v.data.get([0, 0]) as unknown as number
   }
   throw new Error('Cannot convert to scalar')
 }
@@ -149,7 +148,7 @@ export function displayValue(v: MatlabValue): string {
 
 function displayMatrix(m: MatlabMatrix): string {
   const size = m.data.size()
-  if (size.length === 0) return displayValue(m.data.valueOf() as number)
+  if (size.length === 0) return displayValue(m.data.valueOf() as unknown as number)
 
   const rows = size[0]
   const cols = size[1] || 1
@@ -158,7 +157,7 @@ function displayMatrix(m: MatlabMatrix): string {
 
   // Scalar
   if (rows === 1 && cols === 1) {
-    return displayValue(m.data.get([0, 0]) as number)
+    return displayValue(m.data.get([0, 0]) as unknown as number)
   }
 
   // Row vector
@@ -184,7 +183,7 @@ function displayMatrix(m: MatlabMatrix): string {
 
 // === Matrix Operations ===
 
-export function createMatrix(rows: number, cols: number, fill: number = 0): MatlabMatrix {
+export function createMatrix(rows: number, cols: number, _fill: number = 0): MatlabMatrix {
   return { data: math.zeros(rows, cols) as Matrix }
 }
 
@@ -214,10 +213,10 @@ export function matlabAdd(a: MatlabValue, b: MatlabValue): MatlabValue {
     return { data: math.add(a.data, b.data) as Matrix }
   }
   if (isScalar(a) && isMatrix(b)) {
-    return { data: math.add(a, b.data) as Matrix }
+    return { data: math.add(a as number, b.data) as Matrix }
   }
   if (isMatrix(a) && isScalar(b)) {
-    return { data: math.add(a.data, b) as Matrix }
+    return { data: math.add(a.data, b as number) as Matrix }
   }
   // Complex cases
   if (isComplex(a) || isComplex(b)) {
@@ -232,10 +231,10 @@ export function matlabSub(a: MatlabValue, b: MatlabValue): MatlabValue {
     return { data: math.subtract(a.data, b.data) as Matrix }
   }
   if (isScalar(a) && isMatrix(b)) {
-    return { data: math.subtract(a, b.data) as Matrix }
+    return { data: math.subtract(a as number, b.data) as Matrix }
   }
   if (isMatrix(a) && isScalar(b)) {
-    return { data: math.subtract(a.data, b) as Matrix }
+    return { data: math.subtract(a.data, b as number) as Matrix }
   }
   return math.subtract(a as any, b as any) as number
 }
@@ -246,10 +245,10 @@ export function matlabMul(a: MatlabValue, b: MatlabValue): MatlabValue {
     return { data: math.multiply(a.data, b.data) as Matrix }
   }
   if (isScalar(a) && isMatrix(b)) {
-    return { data: math.multiply(a, b.data) as Matrix }
+    return { data: math.multiply(a as number, b.data) as Matrix }
   }
   if (isMatrix(a) && isScalar(b)) {
-    return { data: math.multiply(a.data, b) as Matrix }
+    return { data: math.multiply(a.data, b as number) as Matrix }
   }
   return math.multiply(a as any, b as any) as number
 }
@@ -257,15 +256,13 @@ export function matlabMul(a: MatlabValue, b: MatlabValue): MatlabValue {
 export function matlabDiv(a: MatlabValue, b: MatlabValue): MatlabValue {
   if (isNumber(a) && isNumber(b)) return a / b
   if (isMatrix(a) && isMatrix(b)) {
-    // MATLAB uses mldivide (\) for matrix division
-    // For now, use element-wise division
     return { data: math.dotDivide(a.data, b.data) as Matrix }
   }
   if (isScalar(a) && isMatrix(b)) {
-    return { data: math.dotDivide(a, b.data) as Matrix }
+    return { data: math.dotDivide(a as number, b.data) as Matrix }
   }
   if (isMatrix(a) && isScalar(b)) {
-    return { data: math.dotDivide(a.data, b) as Matrix }
+    return { data: math.dotDivide(a.data, b as number) as Matrix }
   }
   return (a as number) / (b as number)
 }
@@ -273,7 +270,7 @@ export function matlabDiv(a: MatlabValue, b: MatlabValue): MatlabValue {
 export function matlabPow(a: MatlabValue, b: MatlabValue): MatlabValue {
   if (isNumber(a) && isNumber(b)) return Math.pow(a, b)
   if (isMatrix(a) && isScalar(b)) {
-    return { data: math.pow(a.data, b) as Matrix }
+    return { data: math.pow(a.data, b as number) as Matrix }
   }
   return math.pow(a as any, b as any) as number
 }
@@ -285,10 +282,10 @@ export function matlabDotMul(a: MatlabValue, b: MatlabValue): MatlabValue {
     return { data: math.dotMultiply(a.data, b.data) as Matrix }
   }
   if (isScalar(a) && isMatrix(b)) {
-    return { data: math.dotMultiply(a, b.data) as Matrix }
+    return { data: math.dotMultiply(a as number, b.data) as Matrix }
   }
   if (isMatrix(a) && isScalar(b)) {
-    return { data: math.dotMultiply(a.data, b) as Matrix }
+    return { data: math.dotMultiply(a.data, b as number) as Matrix }
   }
   return (a as number) * (b as number)
 }
@@ -299,10 +296,10 @@ export function matlabDotDiv(a: MatlabValue, b: MatlabValue): MatlabValue {
     return { data: math.dotDivide(a.data, b.data) as Matrix }
   }
   if (isScalar(a) && isMatrix(b)) {
-    return { data: math.dotDivide(a, b.data) as Matrix }
+    return { data: math.dotDivide(a as number, b.data) as Matrix }
   }
   if (isMatrix(a) && isScalar(b)) {
-    return { data: math.dotDivide(a.data, b) as Matrix }
+    return { data: math.dotDivide(a.data, b as number) as Matrix }
   }
   return (a as number) / (b as number)
 }
@@ -313,10 +310,10 @@ export function matlabDotPow(a: MatlabValue, b: MatlabValue): MatlabValue {
     return { data: math.dotPow(a.data, b.data) as Matrix }
   }
   if (isMatrix(a) && isScalar(b)) {
-    return { data: math.dotPow(a.data, b) as Matrix }
+    return { data: math.dotPow(a.data, b as number) as Matrix }
   }
   if (isScalar(a) && isMatrix(b)) {
-    return { data: math.dotPow(a, b.data) as Matrix }
+    return { data: math.dotPow(a as number, b.data) as unknown as Matrix }
   }
   return Math.pow(a as number, b as number)
 }
@@ -488,7 +485,8 @@ function elemwise(m: MatlabMatrix, fn: (v: number) => number): MatlabMatrix {
   return { data: m.data.map(fn) as Matrix }
 }
 
-export const mathFunctions: Record<string, (...args: MatlabValue[]) => MatlabValue> = {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const mathFunctions: Record<string, any> = {
   // Trigonometric
   sin: (x: MatlabValue) => {
     if (isMatrix(x)) return elemwise(x, Math.sin)
@@ -547,7 +545,7 @@ export const mathFunctions: Record<string, (...args: MatlabValue[]) => MatlabVal
   sign: (x: MatlabValue) => {
     if (isNumber(x)) return Math.sign(x)
     if (isMatrix(x)) return elemwise(x, Math.sign)
-    return Math.sign(x as number)
+    return Math.sign(x as unknown as number)
   },
   floor: (x: MatlabValue) => {
     if (isMatrix(x)) return elemwise(x, Math.floor)
@@ -564,7 +562,7 @@ export const mathFunctions: Record<string, (...args: MatlabValue[]) => MatlabVal
   fix: (x: MatlabValue) => {
     if (isNumber(x)) return x >= 0 ? Math.floor(x) : Math.ceil(x)
     if (isMatrix(x)) return elemwise(x, v => v >= 0 ? Math.floor(v) : Math.ceil(v))
-    return x as number
+    return x as unknown as number
   },
 
   // Modulo
@@ -624,7 +622,7 @@ export const mathFunctions: Record<string, (...args: MatlabValue[]) => MatlabVal
     }
     return 1
   },
-  end: (x: MatlabValue) => {
+  end: (_x: MatlabValue) => {
     // 'end' is context-dependent, handled by evaluator
     return 0
   },
@@ -644,11 +642,11 @@ export const mathFunctions: Record<string, (...args: MatlabValue[]) => MatlabVal
   },
   triu: (x: MatlabValue) => {
     const m = toMatrix(x)
-    return { data: math.triu(m.data) as Matrix }
+    return { data: (math as any).triu(m.data) as Matrix }
   },
   tril: (x: MatlabValue) => {
     const m = toMatrix(x)
-    return { data: math.tril(m.data) as Matrix }
+    return { data: (math as any).tril(m.data) as Matrix }
   },
 
   // Aggregation
@@ -656,21 +654,21 @@ export const mathFunctions: Record<string, (...args: MatlabValue[]) => MatlabVal
     if (isMatrix(x)) {
       if (dim) {
         const d = toScalar(dim) - 1 // MATLAB 1-based to 0-based
-        return { data: math.sum(x.data, d) as Matrix }
+        return { data: (math.sum as any)(x.data, d) as Matrix }
       }
       return math.sum(x.data) as number
     }
-    return x as number
+    return x as unknown as number
   },
   prod: (x: MatlabValue, dim?: MatlabValue) => {
     if (isMatrix(x)) {
       if (dim) {
         const d = toScalar(dim) - 1
-        return { data: math.prod(x.data, d) as Matrix }
+        return { data: (math.prod as any)(x.data, d) as Matrix }
       }
       return math.prod(x.data) as number
     }
-    return x as number
+    return x as unknown as number
   },
   max: (...args: MatlabValue[]) => {
     if (args.length === 1 && isMatrix(args[0])) {
@@ -730,8 +728,9 @@ export const mathFunctions: Record<string, (...args: MatlabValue[]) => MatlabVal
   eig: (x: MatlabValue) => {
     const m = toMatrix(x)
     const result = math.eigs(m.data)
+    const vals = result.values as unknown as number[]
     return {
-      data: math.matrix([result.values.toArray() as number[]])
+      data: math.matrix([Array.from(vals)])
     }
   },
 
